@@ -1,0 +1,5 @@
+.vercel
+.claude
+x_sanjin_*
+*.log
+.DS_Store

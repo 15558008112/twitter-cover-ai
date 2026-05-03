@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI封面 — cover studio</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700&family=Press+Start+2P&family=Major+Mono+Display&family=Noto+Sans+SC:wght@900&family=ZCOOL+QingKe+HuangYou&family=Bebas+Neue&family=Unbounded:wght@400;600;900&family=Bungee&family=Rampart+One&family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #060608;
+    --surface: #0c0c12;
+    --surface2: #12121a;
+    --card: #0a0a10;
+    --border: #1a1a26;
+    --border-light: #28283a;
+    --text: #e8e6e3;
+    --text2: #8a8795;
+    --text3: #7c7a86;
+    --accent: #d4a04a;
+    --accent-dim: #8a6a2e;
+    --accent-glow: rgba(212,160,74,0.12);
+    --radius: 8px;
+    --radius-lg: 12px;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --duration-fast: 200ms;
+  }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh; overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }
+
+  /* ── App Grid ── */
+  .app {
+    display: grid;
+    grid-template-rows: 48px 1fr 32px;
+    height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex; align-items: center;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    gap: 12px;
+    z-index: 10;
+  }
+  .header .brand {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 800;
+    display: flex; align-items: center; gap: 10px;
+    margin-right: auto;
+    letter-spacing: 0.5px;
+  }
+  .header .brand-mark {
+    width: 28px; height: 28px;
+    border: 2px solid var(--accent);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: var(--accent);
+  }
+  .header .brand-sub {
+    font-size: 12px; font-weight: 400;
+    color: var(--text3); letter-spacing: 0.8px;
+    margin-left: 4px;
+  }
+
+  .header .actions {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .header .actions .sep {
+    width: 1px; height: 20px;
+    background: var(--border); margin: 0 4px;
+  }
+
+  .btn-ghost {
+    padding: 6px 12px; min-height: 36px;
+    background: transparent; color: var(--text2);
+    border: 1px solid var(--border); border-radius: 6px;
+    font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+  }
+  .btn-ghost:hover { border-color: var(--text3); color: var(--text); }
+  .btn-ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .btn-primary {
+    padding: 6px 18px; min-height: 36px;
+    background: var(--accent); color: #0b0b0e;
+    border: none; border-radius: 6px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.5px;
+    transition: background var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+  }
+  .btn-primary:hover { background: #e0b050; box-shadow: 0 0 24px var(--accent-glow); }
+  .btn-primary:active { background: #b88930; }
+  .btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ── Main ── */
+  .main {
+    display: flex;
+    overflow: hidden;
+    position: relative;
+  }
+  .main::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='1'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.012'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 312px; min-width: 312px;
+    padding: 12px;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px;
+    position: relative; z-index: 1;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .card {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--text3);
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-title::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* ── Controls ── */
+  .ctrl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ctrl-full { grid-column: 1 / -1; }
+  .ctrl-btn {
+    padding: 10px 8px; min-height: 44px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text2); font-size: 13px;
+    cursor: pointer; text-align: center;
+    font-family: 'Outfit', sans-serif; font-weight: 500;
+    transition: color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+    line-height: 1.3;
+  }
+  .ctrl-btn:hover { border-color: var(--accent-dim); color: var(--text); }
+  .ctrl-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ctrl-btn.active { border-color: var(--accent); background: rgba(212,160,74,0.08); color: var(--accent); }
+  .ctrl-btn .s { display: block; font-size: 10px; color: var(--text3); font-weight: 400; margin-top: 2px; }
+
+  .ctrl-input {
+    width: 100%; padding: 10px 12px; min-height: 44px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'Outfit', sans-serif;
+    outline: none;
+  }
+  .ctrl-input:focus { border-color: var(--accent); }
+  .ctrl-input::placeholder { color: var(--text3); }
+
+  .ctrl-select {
+    width: 100%; padding: 10px 36px 10px 12px; min-height: 44px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'Outfit', sans-serif;
+    outline: none; cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a8795' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; background-size: 12px;
+  }
+  .ctrl-select:focus { border-color: var(--accent); }
+  .ctrl-select option { background: var(--bg); color: var(--text); }
+
+  .ctrl-input-group { display: flex; flex-direction: column; gap: 3px; }
+  .ctrl-input-group label { font-size: 12px; color: var(--text3); font-weight: 500; letter-spacing: 0.2px; }
+  .ctrl-input-group + .ctrl-input-group { margin-top: 6px; }
+
+  .ctrl-range {
+    width: 100%; height: 4px; -webkit-appearance: none; appearance: none;
+    background: var(--border); border-radius: 2px; outline: none;
+    cursor: pointer; margin: 6px 0;
+  }
+  .ctrl-range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--accent); border: none;
+    cursor: pointer; transition: transform 0.15s var(--ease-out);
+  }
+  .ctrl-range::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  .ctrl-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .color-row {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .color-row input[type="color"] {
+    width: 26px; height: 26px; padding: 0; border: none;
+    border-radius: 4px; cursor: pointer;
+    background: none;
+  }
+  .color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  .color-row input[type="color"]::-webkit-color-swatch { border: 1px solid var(--border); border-radius: 4px; }
+  .color-row .color-hint {
+    font-size: 11px; color: var(--text3);
+  }
+
+  .ctrl-upload {
+    border: 1.5px dashed var(--border);
+    border-radius: 6px; padding: 10px 12px; min-height: 44px;
+    cursor: pointer; display: flex; align-items: center; gap: 10px;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+  .ctrl-upload:hover { border-color: var(--accent-dim); }
+  .ctrl-upload.has-img { border-color: var(--accent-dim); border-style: solid; }
+  .ctrl-upload .thumb { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: var(--surface2); flex-shrink: 0; }
+  .ctrl-upload .info { flex: 1; min-width: 0; }
+  .ctrl-upload .info .name { font-size: 11px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ctrl-upload .info .hint { font-size: 9px; color: var(--text3); }
+
+  /* ── Preview Area ── */
+  .preview-area {
+    flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    padding: 28px;
+    position: relative; z-index: 1;
+    background:
+      radial-gradient(ellipse at 40% 50%, rgba(212,160,74,0.025) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 30%, rgba(255,255,255,0.008) 0%, transparent 40%);
+  }
+  .preview-stage {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px var(--border);
+    background: var(--surface);
+    transition: color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+  }
+  .preview-stage::after {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 0 60px rgba(0,0,0,0.15);
+    pointer-events: none; z-index: 3;
+  }
+  .preview-stage .bg-layer { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .preview-stage .content {
+    position: relative; z-index: 1;
+    height: 100%; width: 100%;
+    display: flex; flex-direction: column;
+    justify-content: center; padding: 8%;
+  }
+  .preview-stage .logo-area {
+    z-index: 5;
+    position: absolute; top: 8%; left: 8%;
+    width: 44px; height: 44px; border-radius: 8px;
+    background: rgba(255,255,255,0.04);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 7px; color: rgba(255,255,255,0.15);
+    border: 1px dashed rgba(255,255,255,0.06);
+    overflow: hidden;
+  }
+  .preview-stage .logo-area.has-logo { border: none; background: none; }
+  .preview-stage .logo-area img { width: 100%; height: 100%; object-fit: contain; }
+  .preview-stage .logo-area.horizontal {
+    width: auto; height: 32px;
+    min-width: 56px; max-width: 180px;
+    padding: 0 8px; border-radius: 6px;
+  }
+  .preview-stage .logo-area.horizontal img { object-position: left center; }
+  .preview-stage .avatar-area {
+    position: absolute; bottom: 8%; right: 8%;
+    display: none; align-items: center; gap: 10px;
+    z-index: 3;
+  }
+  .preview-stage .avatar-area.show { display: flex; }
+  .preview-stage .avatar-area .avatar-circle {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.2);
+    overflow: hidden; flex-shrink: 0;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    background: var(--surface2);
+  }
+  .preview-stage .avatar-area .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+  .preview-stage .avatar-area .avatar-name {
+    font-size: clamp(13px, 1.4vw, 20px);
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+  .preview-title {
+    font-weight: 900; line-height: 1.1; margin-bottom: 0.15em;
+    transition: color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+  }
+  .preview-subtitle {
+    font-weight: 400; opacity: 0.85;
+    transition: color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+  }
+  .preview-badge {
+    position: absolute; bottom: 8%; left: 8%;
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(6px, 0.5vw, 9px);
+    opacity: 0.25; letter-spacing: 3px; text-transform: uppercase;
+  }
+  .preview-underlay {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(28px, 7vw, 130px);
+    font-weight: 900;
+    opacity: 0.06;
+    width: 90%;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    pointer-events: none;
+    line-height: 1;
+    z-index: 0;
+    letter-spacing: 0.05em;
+    user-select: none;
+    display: none;
+    color: #ffffff;
+    font-family: 'Noto Sans SC', 'SimHei', 'Microsoft YaHei', sans-serif;
+    font-weight: 900;
+  }
+
+  .preview-stage.ratio-16-9 { width: min(580px, 100%); aspect-ratio: 16/9; }
+  .preview-stage.ratio-21-9 { width: min(660px, 100%); aspect-ratio: 21/9; }
+  .preview-stage.ratio-4-3 { width: min(520px, 100%); aspect-ratio: 4/3; }
+  .preview-stage.ratio-2-35 { width: min(580px, 100%); aspect-ratio: 2.35/1; }
+  .preview-stage.ratio-1-1 { width: min(440px, 100%); aspect-ratio: 1/1; }
+  .preview-stage.ratio-9-16 { height: min(400px, 65vh); aspect-ratio: 9/16; }
+  .preview-stage.ratio-3-1 { width: min(680px, 100%); aspect-ratio: 3/1; }
+  .preview-stage.ratio-1-91 { width: min(620px, 100%); aspect-ratio: 1.91/1; }
+  .preview-stage.ratio-5-2 { width: min(620px, 100%); aspect-ratio: 5/2; }
+
+  /* ── Loading ── */
+  .loading-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.55); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+    z-index: 10; border-radius: var(--radius-lg);
+    flex-direction: column; gap: 12px;
+  }
+  .loading-overlay.show { display: flex; }
+  .loading-pulse { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .loading-pulse .bars { display: flex; gap: 3px; align-items: center; }
+  .loading-pulse .bars span {
+    width: 3px; border-radius: 2px;
+    background: var(--accent);
+    animation: pulseBar 0.8s var(--ease-out) infinite alternate;
+  }
+  .loading-pulse .bars span:nth-child(1) { height: 12px; animation-delay: 0s; }
+  .loading-pulse .bars span:nth-child(2) { height: 18px; animation-delay: 0.1s; }
+  .loading-pulse .bars span:nth-child(3) { height: 24px; animation-delay: 0.2s; }
+  .loading-pulse .bars span:nth-child(4) { height: 18px; animation-delay: 0.3s; }
+  .loading-pulse .bars span:nth-child(5) { height: 12px; animation-delay: 0.4s; }
+  @keyframes pulseBar { from { opacity: 0.2; transform: scaleY(0.6); } to { opacity: 1; transform: scaleY(1); } }
+  .loading-pulse .label { font-size: 11px; color: var(--text2); letter-spacing: 0.5px; animation: pulseLabel 1.2s ease-in-out infinite; }
+  @keyframes pulseLabel { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.8; } }
+
+  /* ── Template effects ── */
+  .extra-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .scanlines { background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px); }
+  .glitch-r { position: absolute; inset: 0; background: #ff0055; mix-blend-mode: screen; opacity: 0.05; left: 2px; }
+  .glitch-b { position: absolute; inset: 0; background: #00aaff; mix-blend-mode: screen; opacity: 0.05; left: -2px; }
+  .noise { opacity: 0.025; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E"); }
+  .pixel-text { letter-spacing: 0.12em; font-weight: 900; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .preview-stage .content > * { animation: fadeUp var(--duration-fast) var(--ease-out) both; }
+  .preview-stage .content > .preview-subtitle { animation-delay: 50ms; }
+
+  /* ── Footer ── */
+  .footer {
+    display: flex; align-items: center;
+    padding: 0 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12px; color: var(--text3);
+    gap: 12px;
+  }
+  .footer .tip { flex: 1; }
+  .footer .status { color: var(--accent-dim); font-family: 'Syne', sans-serif; font-size: 9px; letter-spacing: 0.5px; }
+
+  /* ── Preview Column ── */
+  .preview-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Avatar Bar ── */
+  .avatar-bar {
+    padding: 10px 28px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    position: relative;
+    z-index: 1;
+  }
+  .avatar-bar-inner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .avatar-bar-inner .ctrl-upload {
+    flex: 0 0 auto;
+    width: 200px;
+  }
+  .avatar-bar-inner .ctrl-input-group {
+    flex: 0 0 auto;
+    width: 220px;
+  }
+
+  /* ── Mobile Responsive ── */
+  @media (max-width: 768px) {
+    body { overflow-y: auto; height: auto; }
+    .app { height: auto; min-height: 100dvh; grid-template-rows: 44px 1fr auto; }
+    .header { padding: 0 12px; gap: 8px; }
+    .header .brand { font-size: 15px; gap: 6px; }
+    .header .brand-sub { display: none; }
+    .btn-ghost { padding: 4px 10px; min-height: 36px; font-size: 12px; }
+    .main { flex-direction: column; overflow-y: visible; }
+    .preview-col { width: 100%; overflow: visible; }
+    .sidebar { width: auto; min-width: 0; border-right: none; }
+    .preview-area { padding: 12px; }
+    .avatar-bar-inner { flex-direction: column; align-items: stretch; gap: 10px; }
+    .avatar-bar-inner .ctrl-upload { width: 100%; }
+    .avatar-bar-inner .ctrl-input-group { width: 100%; }
+    .footer { padding: 0 12px; font-size: 11px; }
+  }
+
+</style>
+
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark">AI</div>
+      AI封面
+      <span class="brand-sub">cover studio</span>
+    </div>
+    <div class="actions">
+      <button class="btn-ghost" id="exportPngBtn">PNG</button>
+      <button class="btn-ghost" id="exportSvgBtn">SVG</button>
+      <button class="btn-ghost" style="font-family:'Syne',sans-serif;font-weight:600;letter-spacing:0.3px;border-color:var(--accent-dim);color:var(--accent)" onclick="window.open('https://x.com/x_sanjin','_blank')">@x_sanjin</button>
+      <span class="sep"></span>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">  
+      <div class="card">
+        <div class="card-title">比例</div>
+        <select class="ctrl-select" id="ratioSelect">
+          <option value="16-9">16:9 — 推文配图 (1600×900)</option>
+          <option value="2-35">2.35:1 — 公众号封面 (900×383)</option>
+          <option value="1-91">1.91:1 — 推特卡片 (1200×628)</option>
+          <option value="4-3">4:3 — 推特横图 (1200×900)</option>
+          <option value="1-1">1:1 — 方形 (1080×1080)</option>
+          <option value="3-1">3:1 — 横幅 (1500×500)</option>
+          <option value="9-16">9:16 — 故事 (1080×1920)</option>
+          <option value="5-2">5:2 — 马赛克 (1200×480)</option>
+        </select>
+      </div>
+    
+      <div class="card">
+        <div class="card-title">模板</div>
+        <div class="ctrl-grid" id="templateSelector">
+          <button class="ctrl-btn active" data-template="glitch">故障风 <span class="s">赛博朋克</span></button>
+          <button class="ctrl-btn" data-template="premium">黑金风 <span class="s">高级质感</span></button>
+          <button class="ctrl-btn" data-template="tech">科技风 <span class="s">未来感</span></button>
+          <button class="ctrl-btn ctrl-full" data-template="mosaic">马赛克 <span class="s">复古像素</span></button>
+        </div>
+      </div>
+    
+      <div class="card">
+        <div class="card-title">内容</div>
+        <div class="ctrl-input-group">
+          <label>项目名称 / @推特号（自动搜索 Logo）</label>
+          <input class="ctrl-input" id="projectName" placeholder="例如 OpenAI 或 @username" value="DeepSeek">
+        </div>
+        <div style="margin-top:6px">
+          <button class="ctrl-btn active" id="generateBtn" style="grid-column:1/-1;background:var(--accent);color:#0b0b0e;border-color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;letter-spacing:0.5px">✦ 生成</button>
+        </div>
+        <div class="ctrl-input-group">
+          <label>字体</label>
+          <select class="ctrl-select" id="fontSelect">
+            <option value="">模板默认</option>
+            <option value="'Syne', sans-serif">Syne 现代几何</option>
+            <option value="'Playfair Display', serif">Playfair Display 优雅衬线</option>
+            <option value="'Press Start 2P', monospace">Press Start 2P 像素</option>
+            <option value="'Major Mono Display', monospace">Major Mono 等宽</option>
+            <option value="'ZCOOL QingKe HuangYou', 'Noto Sans SC', sans-serif">ZCOOL 中文复古</option>
+            <option value="'Bebas Neue', sans-serif">Bebas Neue 粗体压缩</option>
+            <option value="'Unbounded', sans-serif">Unbounded 现代圆润</option>
+            <option value="'Bungee', sans-serif">Bungee 复古展示</option>
+            <option value="'Rampart One', 'Noto Sans SC', cursive">Rampart One 3D中文</option>
+            <option value="'Fraunces', serif">Fraunces 个性衬线</option>
+          </select>
+        </div>
+        <div class="ctrl-input-group">
+          <label>主标题</label>
+          <input class="ctrl-input" id="mainTitle" placeholder="封面标题" value="AI 封面生成器">
+        </div>
+        <div class="ctrl-input-group">
+          <label>副标题</label>
+          <input class="ctrl-input" id="subtitle" placeholder="选填" value="">
+        </div>
+        <div class="ctrl-input-group" style="margin-top:6px">
+          <label>副标题大小 <span id="subtitleSizeVal" style="color:var(--accent)">100</span>%</label>
+          <input class="ctrl-range" id="subtitleScale" type="range" min="50" max="200" value="100" step="5">
+        </div>
+        <div class="ctrl-input-group" style="margin-top:8px">
+          <label>标题大小 <span id="titleSizeVal" style="color:var(--accent)">100</span>%</label>
+          <input class="ctrl-range" id="titleScale" type="range" min="50" max="200" value="100" step="5">
+        </div>
+        <div class="ctrl-input-group" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+          <label>底层文字 <span style="color:var(--accent-dim);font-size:10px">复古装饰标题</span></label>
+          <input class="ctrl-input" id="underlayText" placeholder="底层装饰文字" value="MOSAIC" style="font-size:11px;padding:7px 10px;min-height:32px">
+        </div>
+        <div class="color-row" style="margin-top:6px">
+          <input type="color" id="underlayColor" value="#ffffff" title="底层颜色">
+          <span class="color-hint">颜色 · 透明度</span>
+          <input class="ctrl-range" id="underlayOpacity" type="range" min="10" max="100" value="60" style="width:80px;margin:0;flex-shrink:0">
+        </div>
+        <div class="ctrl-input-group" style="margin-top:6px">
+          <label>底层大小 <span id="underlaySizeVal" style="color:var(--accent)">80</span>px</label>
+          <input class="ctrl-range" id="underlaySize" type="range" min="20" max="200" value="80" step="2">
+        </div>
+      </div>
+    
+      <div class="card">
+        <div class="card-title">配色</div>
+        <div class="color-row">
+          <input type="color" id="color1" value="#d4a04a" title="主色">
+          <input type="color" id="color2" value="#e8e6e3" title="辅色">
+          <span class="color-hint">选模板后自动搭配</span>
+          <button class="btn-ghost" id="randomColorBtn" style="margin-left:auto;padding:4px 10px;min-height:26px;font-size:10px">随机</button>
+        </div>
+        <div class="color-row" style="margin-top:6px">
+          <input type="color" id="highlightColor" value="#ff0055" title="高亮色">
+          <span class="color-hint">高亮颜色（随机高亮2-3字）</span>
+        </div>
+      </div>
+    
+      <div class="card">
+        <div class="card-title">DeepSeek <span style="color:var(--accent-dim);font-size:9px;font-weight:400">（非英文名称识别）</span></div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input class="ctrl-input" id="dsApiKey" type="password"
+            placeholder="sk-..." style="font-size:11px;padding:7px 10px;min-height:32px;flex:1"
+            value="">
+          <button class="btn-ghost" id="dsSaveBtn" style="flex-shrink:0;padding:4px 10px;min-height:32px;font-size:10px">保存</button>
+        </div>
+      </div>
+      </aside>
+
+    <!-- PREVIEW -->
+    <div class="preview-col">
+<section class="preview-area">
+      <div class="preview-stage ratio-16-9" id="previewStage">
+        <div class="bg-layer" id="bgLayer"></div>
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="loading-pulse">
+            <div class="bars"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="label">生成中...</div>
+          </div>
+        </div>
+        <div class="preview-underlay" id="previewUnderlay">MOSAIC</div>
+        <div class="content" id="previewContent">
+          <div class="preview-title" id="previewTitle">AI 封面生成器</div>
+          <div class="preview-subtitle" id="previewSubtitle"></div>
+          <div class="preview-badge" id="previewBadge">AI封面</div>
+        </div>
+        <div class="logo-area" id="logoArea">
+          <span id="logoPlaceholder" style="font-size:7px">图标</span>
+          <img id="logoImg" style="display:none" alt="logo">
+        </div>
+        <div class="avatar-area" id="avatarArea">
+          <div class="avatar-circle"><img id="avatarImg" alt="avatar"></div>
+          <span class="avatar-name" id="avatarName">@x_sanjin</span>
+        </div>
+      </div>
+    </section>
+      <div class="avatar-bar">
+        <div class="avatar-bar-inner">
+          <div class="ctrl-upload" id="avatarZone" onclick="document.getElementById('avatarInput').click()">
+            <img class="thumb" id="avatarThumb" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='%2318181e'/%3E%3Ctext x='20' y='25' text-anchor='middle' fill='%2352505e' font-size='20' font-family='Outfit'%3E%2B%3C/text%3E%3C/svg%3E">
+            <div class="info">
+              <div class="name" id="avatarFileName">上传头像</div>
+              <div class="hint">显示在封面右下角</div>
+            </div>
+          </div>
+          <input type="file" id="avatarInput" accept="image/*" style="display:none">
+          <div class="ctrl-input-group" style="flex-direction:row;align-items:center;gap:8px">
+            <label style="white-space:nowrap">用户名</label>
+            <input class="ctrl-input" id="userName" placeholder="@username" value="@x_sanjin" style="min-height:36px;padding:6px 10px;font-size:13px">
+          </div>
+        </div>
+      </div>
+      </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <span class="tip">✦ 点「生成」自动搜索 Logo 并刷新模板效果</span>
+    <span class="status">v1.0</span>
+  </footer>
+
+</div>
+
+<script>
+  const TEMPLATES = {
+    glitch: {
+      label: '故障风', bg: 'linear-gradient(135deg, #0a0a0f 0%, #0f0808 70%, #0a080a 100%)',
+      titleFont: "'Syne', sans-serif",
+      titleSize: 'clamp(26px, 4vw, 58px)', titleAlign: 'left',
+      titleColor: '#e8e6e3', subtitleColor: '#ff0055',
+      subtitleSize: 'clamp(11px, 1.2vw, 16px)', badge: '故障',
+      extras: ['glitch-grid','scanlines','glitch-r','glitch-b','tracking-lines','vignette']
+    },
+    premium: {
+      label: '黑金风', bg: 'linear-gradient(145deg, #1a1612 0%, #0d0b09 100%)',
+      titleFont: "'Playfair Display', serif",
+      titleSize: 'clamp(28px, 5vw, 64px)', titleAlign: 'center',
+      titleColor: '#c9a84c', subtitleColor: '#f0ebe3',
+      subtitleSize: 'clamp(12px, 1.2vw, 18px)', badge: '黑金',
+      extras: ['vignette','gold-line','warm-glow']
+    },
+    tech: {
+      label: '科技风', bg: 'linear-gradient(170deg, #070b17 0%, #04070e 100%)',
+      titleFont: "'Syne', sans-serif",
+      titleSize: 'clamp(32px, 5.5vw, 66px)', titleAlign: 'left',
+      titleColor: '#5b7fff', subtitleColor: '#8ba4ff',
+      subtitleSize: 'clamp(13px, 1.3vw, 18px)', badge: '科技',
+      extras: ['nano-grid','data-flow','wire-frame','geo-ring','edge-light']
+    },
+    mosaic: {
+      label: '马赛克', bg: '#000000',
+      titleFont: "'Fraunces', serif",
+      titleSize: 'clamp(22px, 3.5vw, 48px)', titleAlign: 'center',
+      titleColor: '#ffffff', subtitleColor: '#ffffff',
+      subtitleSize: 'clamp(11px, 1.2vw, 16px)', badge: 'MOSAIC',
+      underlay: true,
+      extras: []
+    }
+  };
+
+  let activeTemplate = 'glitch';
+  let userFontOverride = '';
+
+  function cleanExtras(el) { el.querySelectorAll('.extra-layer').forEach(e => e.remove()); }
+
+  function renderExtras(stage, list) {
+    const MAP = {
+      'scanlines': () => Object.assign(document.createElement('div'), {className:'extra-layer scanlines'}),
+      'glitch-r':  () => Object.assign(document.createElement('div'), {className:'extra-layer glitch-r'}),
+      'glitch-b':  () => Object.assign(document.createElement('div'), {className:'extra-layer glitch-b'}),
+      'noise':     () => Object.assign(document.createElement('div'), {className:'extra-layer noise'}),
+      'glitch-grid': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'background-image: linear-gradient(rgba(255,0,85,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,170,255,0.03) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none;';
+        return el;
+      },
+      'tracking-lines': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'background: repeating-linear-gradient(0deg, transparent, transparent 14px, rgba(255,0,85,0.015) 14px, transparent 15px, transparent 28px, rgba(0,170,255,0.01) 28px, transparent 29px); pointer-events: none;';
+        return el;
+      },
+      'vignette':  () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.55) 100%); pointer-events: none;';
+        return el;
+      },
+      'gold-line': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'border-top: 1px solid rgba(201,168,76,0.2); border-bottom: 1px solid rgba(201,168,76,0.2); top: 50%; left: 20%; right: 20%; height: 0; transform: translateY(-50%); pointer-events: none;';
+        return el;
+      },
+      'warm-glow': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 60%); pointer-events: none;';
+        return el;
+      },
+      'retro-grid': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'background-image: linear-gradient(rgba(0,245,212,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,212,0.04) 1px, transparent 1px); background-size: 24px 24px; pointer-events: none;';
+        return el;
+      },
+      'dot-grid': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 8px 8px; pointer-events: none;';
+        return el;
+      },
+      'crt-glow': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'background: radial-gradient(ellipse at center, rgba(255,255,255,0.02) 0%, transparent 70%); box-shadow: inset 0 0 60px rgba(255,255,255,0.03); pointer-events: none;';
+        return el;
+      },
+      'pixel-corners': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'border: 2px solid rgba(0,245,212,0.15); clip-path: polygon(0 8px,8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%); pointer-events: none;';
+        return el;
+      },
+      'glow-line': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'height: 1px; left: 10%; right: 10%; top: 50%; transform: translateY(-50%); background: linear-gradient(90deg, transparent, rgba(0,245,212,0.2), transparent); pointer-events: none;';
+        return el;
+      },
+      'nano-grid': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'background-image: linear-gradient(rgba(91,127,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(91,127,255,0.025) 1px, transparent 1px); background-size: 24px 24px; pointer-events: none;';
+        return el;
+      },
+      'tech-glow': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'background: radial-gradient(ellipse at 30% 40%, rgba(91,127,255,0.07) 0%, transparent 55%); pointer-events: none;';
+        return el;
+      },
+      'data-flow': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'height: 1px; left: 5%; right: 55%; top: 30%; background: linear-gradient(90deg, transparent, rgba(91,127,255,0.15), rgba(139,164,255,0.08) 80%, transparent); pointer-events: none;';
+        const el2 = document.createElement('div'); el2.className = 'extra-layer';
+        el2.style.cssText = 'width: 2px; height: 2px; border-radius: 50%; left: 70%; top: 72%; background: rgba(139,164,255,0.15); box-shadow: 0 0 6px rgba(91,127,255,0.1); pointer-events: none;';
+        const g = document.createDocumentFragment();
+        g.appendChild(el); g.appendChild(el2); return g;
+      },
+      'top-light': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(139,164,255,0.12), transparent); pointer-events: none;';
+        return el;
+      },
+      'edge-light': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(255,255,255,0.015) 0%, transparent 40%, transparent 100%); pointer-events: none;';
+        return el;
+      },
+      'wire-frame': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'top: 10px; left: 10px; right: 10px; bottom: 10px; border: 1px solid rgba(91,127,255,0.1); border-radius: 2px; pointer-events: none;';
+        const dot = document.createElement('div'); dot.className = 'extra-layer';
+        dot.style.cssText = 'width: 4px; height: 4px; border-radius: 50%; background: rgba(91,127,255,0.15); top: -2px; left: -2px; pointer-events: none;';
+        const f = document.createDocumentFragment();
+        f.appendChild(el); f.appendChild(dot); return f;
+      },
+      'geo-ring': () => {
+        const el = document.createElement('div'); el.className = 'extra-layer';
+        el.style.cssText = 'top: 20%; left: 50%; width: 240px; height: 240px; margin-left: -120px; border: 1px solid rgba(91,127,255,0.04); border-radius: 50%; pointer-events: none;';
+        const el2 = document.createElement('div'); el2.className = 'extra-layer';
+        el2.style.cssText = 'top: calc(20% + 20px); left: calc(50% + 20px); width: 200px; height: 200px; border: 1px solid rgba(91,127,255,0.025); border-radius: 50%; pointer-events: none;';
+        const f = document.createDocumentFragment();
+        f.appendChild(el); f.appendChild(el2); return f;
+      }
+    };
+    list.forEach(key => { if (MAP[key]) stage.appendChild(MAP[key]()); });
+  }
+
+  function applyTemplate() {
+    const t = TEMPLATES[activeTemplate];
+    const stage = document.getElementById('previewStage');
+    const bg = document.getElementById('bgLayer');
+    const title = document.getElementById('previewTitle');
+    const subtitle = document.getElementById('previewSubtitle');
+    const badge = document.getElementById('previewBadge');
+    const content = document.getElementById('previewContent');
+    cleanExtras(stage);
+
+    title.style.fontStyle = 'normal'; title.style.letterSpacing = 'normal';
+    title.style.textShadow = 'none'; title.style.textTransform = 'none';
+    subtitle.style.fontFamily = userFontOverride || t.titleFont; subtitle.style.display = '';
+    subtitle.style.textShadow = 'none';
+
+    bg.style.background = t.bg;
+    title.style.fontFamily = userFontOverride || t.titleFont; title.style.fontSize = t.titleSize;
+    title.style.fontWeight = '900'; title.style.textAlign = t.titleAlign;
+    title.style.color = t.titleColor; title.style.textTransform = 'none';
+    subtitle.style.color = t.subtitleColor; subtitle.style.fontSize = t.subtitleSize;
+    subtitle.style.textAlign = t.titleAlign; subtitle.style.opacity = 0.85;
+    badge.textContent = t.badge;
+    badge.style.color = 'rgba(255,255,255,0.25)';
+    content.style.color = '';
+
+    // template-specific text shadows
+    title.style.textShadow = 'none';
+    if (activeTemplate === 'glitch') {
+      title.style.textShadow = '-2px 0 rgba(255,0,85,0.25), 2px 0 rgba(0,170,255,0.25), 0 0 20px rgba(255,0,85,0.06)';
+    } else if (activeTemplate === 'tech') {
+      title.style.textShadow = '0 0 40px rgba(91,127,255,0.10), 0 0 80px rgba(91,127,255,0.04)';
+    }
+    title.classList.toggle('pixel-text', activeTemplate === 'mosaic');
+    subtitle.classList.toggle('pixel-text', activeTemplate === 'mosaic');
+
+    // Underlay title
+    var underlay = document.getElementById('previewUnderlay');
+    if (t.underlay) {
+      underlay.style.display = 'block';
+      underlay.style.color = document.getElementById('underlayColor').value;
+      var op = parseInt(document.getElementById('underlayOpacity').value) / 100;
+      underlay.style.opacity = op * 0.15;
+    } else {
+      underlay.style.display = 'none';
+    }
+
+    renderExtras(stage, t.extras);
+
+    document.getElementById('color1').value = t.titleColor || '#ffffff';
+    document.getElementById('color2').value = t.subtitleColor || '#cccccc';
+
+    document.querySelectorAll('.preview-stage .content > *').forEach(el => {
+      el.style.animation = 'none'; void el.offsetHeight; el.style.animation = '';
+    });
+      applyTitleScale();
+      applySubtitleScale();
+  }
+
+  document.getElementById('ratioSelect').addEventListener('change', function() {
+    const stage = document.getElementById('previewStage');
+    stage.className = stage.className.split(' ').filter(c => !c.startsWith('ratio-')).join(' ');
+    stage.classList.add('ratio-' + this.value);
+  });
+
+  document.querySelectorAll('[data-template]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-template]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeTemplate = btn.dataset.template;
+      applyTemplate();
+      document.getElementById('color1').value = TEMPLATES[activeTemplate].titleColor || '#ffffff';
+      document.getElementById('color2').value = TEMPLATES[activeTemplate].subtitleColor || '#cccccc';
+    });
+  });
+
+  document.getElementById('fontSelect').addEventListener('change', function() {
+    userFontOverride = this.value;
+    applyTemplate();
+    // Re-apply random highlights if active
+    if (_hlPositions.length > 0) {
+      randomizeTitleColors();
+    }
+  });
+
+  document.getElementById('color1').addEventListener('input', () => document.getElementById('previewTitle').style.color = document.getElementById('color1').value);
+  document.getElementById('color2').addEventListener('input', () => document.getElementById('previewSubtitle').style.color = document.getElementById('color2').value);
+  document.getElementById('mainTitle').addEventListener('input', () => document.getElementById('previewTitle').textContent = document.getElementById('mainTitle').value || '');
+
+  // Underlay controls
+  document.getElementById('underlayText').addEventListener('input', function() {
+    document.getElementById('previewUnderlay').textContent = this.value || '';
+  });
+  document.getElementById('underlayColor').addEventListener('input', function() {
+    document.getElementById('previewUnderlay').style.color = this.value;
+  });
+  document.getElementById('underlayOpacity').addEventListener('input', function() {
+    var op = parseInt(this.value) / 100;
+    document.getElementById('previewUnderlay').style.opacity = op * 0.15;
+  });
+  document.getElementById('underlaySize').addEventListener('input', function() {
+    var px = parseInt(this.value);
+    document.getElementById('underlaySizeVal').textContent = px;
+    document.getElementById('previewUnderlay').style.fontSize = px + 'px';
+  });
+  // Title scale
+  let titleScale = 1.0;
+  function applyTitleScale() {
+    const title = document.getElementById('previewTitle');
+    const t = TEMPLATES[activeTemplate];
+    title.style.fontSize = t.titleSize;
+    if (titleScale === 1.0) return;
+    const computed = parseFloat(getComputedStyle(title).fontSize);
+    title.style.fontSize = Math.round(computed * titleScale) + 'px';
+  }
+
+  document.getElementById('titleScale').addEventListener('input', function() {
+    const pct = parseInt(this.value);
+    document.getElementById('titleSizeVal').textContent = pct;
+    titleScale = pct / 100;
+    applyTitleScale();
+  });
+
+  // Subtitle scale
+  let subtitleScale = 1.0;
+  function applySubtitleScale() {
+    const sub = document.getElementById('previewSubtitle');
+    if (!document.getElementById('subtitle').value) return;
+    const t = TEMPLATES[activeTemplate];
+    sub.style.fontSize = t.subtitleSize;
+    if (subtitleScale === 1.0) return;
+    const computed = parseFloat(getComputedStyle(sub).fontSize);
+    sub.style.fontSize = Math.round(computed * subtitleScale) + 'px';
+  }
+
+  document.getElementById('subtitleScale').addEventListener('input', function() {
+    const pct = parseInt(this.value);
+    document.getElementById('subtitleSizeVal').textContent = pct;
+    subtitleScale = pct / 100;
+    applySubtitleScale();
+  });
+
+  // Logo style toggle (square / horizontal)
+  document.querySelectorAll('.ls-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.ls-btn').forEach(function(b) { b.classList.remove('active'); });
+      this.classList.add('active');
+      var area = document.getElementById('logoArea');
+      if (this.dataset.ls === 'horizontal') {
+        area.classList.add('horizontal');
+      } else {
+        area.classList.remove('horizontal');
+      }
+    });
+  });
+
+  document.getElementById('subtitle').addEventListener('input', () => {
+    const v = document.getElementById('subtitle').value;
+    document.getElementById('previewSubtitle').textContent = v || '';
+    document.getElementById('previewSubtitle').style.display = v ? '' : 'none';
+    if (v) applySubtitleScale();
+  });
+
+  // DeepSeek domain resolution for non-ASCII company names
+  async function resolveDomainViaDeepSeek(companyName) {
+    const apiKey = localStorage.getItem('ds_api_key');
+    if (!apiKey) return null;
+    try {
+      const resp = await fetch('https://api.deepseek.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+        body: JSON.stringify({
+          model: 'deepseek-chat',
+          messages: [
+            { role: 'system', content: '你是一个域名解析助手。输入公司名称，输出对应的官网域名。只输出域名，不要有任何其他文字。例如：输入"谷歌"输出"google.com"，输入"阿里巴巴"输出"alibaba.com"，输入"腾讯"输出"tencent.com"。如果无法确定，输出"unknown"。' },
+            { role: 'user', content: companyName }
+          ],
+          max_tokens: 20,
+          temperature: 0.1
+        })
+      });
+      const data = await resp.json();
+      const domain = data.choices?.[0]?.message?.content?.trim().toLowerCase();
+      if (domain && domain !== 'unknown' && domain.includes('.')) return domain;
+      return null;
+    } catch(e) {
+      return null;
+    }
+  }
+
+  function tryFetchLogo(logoImg, plc, area, name, urls, idx) {
+    if (idx >= urls.length) { plc.textContent = name.charAt(0).toUpperCase(); plc.style.display = 'block'; logoImg.style.display = 'none'; area.classList.add('has-logo'); return; }
+    const img = new Image();
+    img.onload = function() {
+      if (img.width === 0) { tryFetchLogo(logoImg, plc, area, name, urls, idx + 1); return; }
+      logoImg.src = img.src; logoImg.style.display = 'block'; plc.style.display = 'none'; area.classList.add('has-logo');
+      // Try converting to data URL for CORS-safe export
+      loadImageAsDataURL(img.src).then(function(dataUrl) {
+        if (dataUrl) logoImg.src = dataUrl;
+      }).catch(function(){});
+    };
+    img.onerror = function() { tryFetchLogo(logoImg, plc, area, name, urls, idx + 1); };
+    img.src = urls[idx];
+  }
+
+  // Attempt to load a cross-origin image as a data URL (for CORS-safe canvas export)
+  // Falls back silently if the server doesn't support CORS
+  function loadImageAsDataURL(url) {
+    return new Promise(function(resolve) {
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function() {
+        try {
+          var c = document.createElement('canvas');
+          c.width = img.naturalWidth || 64;
+          c.height = img.naturalHeight || 64;
+          c.getContext('2d').drawImage(img, 0, 0);
+          resolve(c.toDataURL('image/png'));
+        } catch(e) { tryProxy(url, resolve); }
+      };
+      img.onerror = function() { tryProxy(url, resolve); };
+      img.src = url;
+    });
+  }
+
+  // Try fetching through the Vercel CORS proxy, fall back to corsproxy.io
+  function tryProxy(url, resolve) {
+    // 1st attempt: our own Vercel proxy (deployed alongside the app)
+    var localProxy = '/api/proxy?url=' + encodeURIComponent(url);
+    fetch(localProxy, { signal: AbortSignal.timeout(8000) }).then(function(r) {
+      if (!r.ok) throw new Error('status ' + r.status);
+      return r.blob();
+    }).then(function(blob) {
+      var reader = new FileReader();
+      reader.onload = function() { resolve(reader.result); };
+      reader.onerror = function() { resolve(null); };
+      reader.readAsDataURL(blob);
+    }).catch(function() {
+      // 2nd attempt: public CORS proxy
+      fetch('https://corsproxy.io/?' + encodeURIComponent(url), { signal: AbortSignal.timeout(8000) }).then(function(r) {
+        if (!r.ok) throw new Error('status ' + r.status);
+        return r.blob();
+      }).then(function(blob) {
+        var reader = new FileReader();
+        reader.onload = function() { resolve(reader.result); };
+        reader.onerror = function() { resolve(null); };
+        reader.readAsDataURL(blob);
+      }).catch(function() { resolve(null); });
+    });
+  }
+
+  document.getElementById('generateBtn').addEventListener('click', async function() {
+    document.getElementById('loadingOverlay').classList.add('show');
+    const name = document.getElementById('projectName').value.trim();
+    const logoImg = document.getElementById('logoImg');
+    const plc = document.getElementById('logoPlaceholder');
+    const area = document.getElementById('logoArea');
+    area.classList.remove('has-logo');
+    logoImg.style.display = 'none'; plc.style.display = 'block';
+
+    var urls;
+    if (name.startsWith('@')) {
+      var user = name.replace(/^@/, '').trim();
+      if (user) { urls = ['https://unavatar.io/twitter/' + user, 'https://unavatar.io/x/' + user]; }
+    } else {
+      // Try DeepSeek first if API key is configured (handles Chinese/non-ASCII names)
+      var dsDomain = null;
+      var apiKey = localStorage.getItem('ds_api_key');
+      if (apiKey) {
+        try {
+          dsDomain = await resolveDomainViaDeepSeek(name);
+        } catch(e) {}
+      }
+      if (dsDomain) {
+        urls = ['https://www.google.com/s2/favicons?domain=' + dsDomain + '&sz=64'];
+      } else {
+        var clean = name.toLowerCase().replace(/[^a-z0-9.-]/g, '');
+        var domains = clean.includes('.') ? [clean] : ['.com', '.io', '.ai', '.org', '.app'].map(function(s) { return clean + s; });
+        urls = domains.map(function(d) { return 'https://www.google.com/s2/favicons?domain=' + d + '&sz=64'; });
+      }
+    }
+    tryFetchLogo(logoImg, plc, area, name, urls, 0);
+    applyTemplate();
+    setTimeout(function() { document.getElementById('loadingOverlay').classList.remove('show'); }, 600);
+  });
+
+  // Load saved DeepSeek API key
+  var savedKey = localStorage.getItem('ds_api_key');
+  if (savedKey) document.getElementById('dsApiKey').value = savedKey;
+
+  document.getElementById('dsSaveBtn').addEventListener('click', function() {
+    var key = document.getElementById('dsApiKey').value.trim();
+    if (key) {
+      localStorage.setItem('ds_api_key', key);
+      this.textContent = '已保存';
+      var self = this;
+      setTimeout(function() { self.textContent = '保存'; }, 2000);
+    }
+  });
+
+  document.getElementById('avatarInput').addEventListener('change', function(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const d = ev.target.result;
+      document.getElementById('avatarThumb').src = d;
+      document.getElementById('avatarImg').src = d;
+      document.getElementById('avatarArea').classList.add('show');
+      document.getElementById('avatarZone').classList.add('has-img');
+      document.getElementById('avatarFileName').textContent = file.name;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('userName').addEventListener('input', function() {
+    const v = this.value.trim();
+    document.getElementById('avatarName').textContent = v ? '@' + v.replace(/^@/, '') : '';
+  });
+
+  // Random highlight 2-3 characters
+  var _hlPositions = [];
+
+  function randomizeTitleColors() {
+    var title = document.getElementById('previewTitle');
+    var text = document.getElementById('mainTitle').value || title.textContent;
+    if (!text) return;
+    var chars = text.split('');
+    var hlColor = document.getElementById('highlightColor').value;
+    var baseColor = TEMPLATES[activeTemplate] ? TEMPLATES[activeTemplate].titleColor : '#ffffff';
+
+    // Pick 2-3 consecutive characters
+    var count = Math.random() > 0.5 ? 3 : 2;
+    count = Math.min(count, chars.length);
+    _hlPositions = [];
+    var maxStart = chars.length - count;
+    var start = 0;
+    for (var a = 0; a < 30; a++) {
+      start = Math.floor(Math.random() * (maxStart + 1));
+      var valid = true;
+      for (var j = 0; j < count; j++) {
+        if (chars[start + j].trim() === '') { valid = false; break; }
+      }
+      if (valid) break;
+    }
+    for (var j = 0; j < count; j++) {
+      _hlPositions.push(start + j);
+    }
+
+    var html = chars.map(function(ch, i) {
+      if (ch.trim() === '') return ch;
+      var color = _hlPositions.includes(i) ? hlColor : baseColor;
+      return '<span style="color:' + color + '">' + ch + '</span>';
+    }).join('');
+    title.innerHTML = html;
+  }
+
+  // Highlight color live update
+  document.getElementById('highlightColor').addEventListener('input', function() {
+    var title = document.getElementById('previewTitle');
+    if (!title.children.length) return;
+    var text = '';
+    for (var i = 0; i < title.children.length; i++) {
+      text += title.children[i].textContent;
+    }
+    if (!text) return;
+    var hlColor = this.value;
+    var baseColor = TEMPLATES[activeTemplate] ? TEMPLATES[activeTemplate].titleColor : '#ffffff';
+    var chars = text.split('');
+    var html = chars.map(function(ch, i) {
+      if (ch.trim() === '') return ch;
+      var color = _hlPositions.includes(i) ? hlColor : baseColor;
+      return '<span style="color:' + color + '">' + ch + '</span>';
+    }).join('');
+    title.innerHTML = html;
+  });
+
+  document.getElementById('randomColorBtn').addEventListener('click', randomizeTitleColors);
+
+  // ——— Export helpers ———
+  function inlineAllStyles(src, dest) {
+    if (!src || src.nodeType !== 1) return;
+    var s = getComputedStyle(src);
+    for (var i = 0; i < s.length; i++) {
+      var name = s[i];
+      dest.style.setProperty(name, s.getPropertyValue(name), s.getPropertyPriority(name));
+    }
+    for (var i = 0; i < src.children.length; i++) {
+      if (dest.children[i]) inlineAllStyles(src.children[i], dest.children[i]);
+    }
+  }
+
+  // Export stage as SVG (uses foreignObject — preserves cross-origin images)
+  document.getElementById('exportSvgBtn').addEventListener('click', async function() {
+    var stage = document.getElementById('previewStage');
+    var btn = this;
+    var orig = btn.textContent;
+    btn.textContent = '导出中...';
+    try {
+      var w = stage.offsetWidth, h = stage.offsetHeight;
+      var clone = stage.cloneNode(true);
+      inlineAllStyles(stage, clone);
+      // Remove loading overlay and badge from clone if present
+      var lo = clone.querySelector('.loading-overlay');
+      if (lo) lo.remove();
+      var badge = clone.querySelector('.preview-badge');
+      if (badge) badge.remove();
+      var logoArea = clone.querySelector('.logo-area');
+      if (logoArea && !logoArea.classList.contains('has-logo')) logoArea.remove();
+      // Recreate ::after shadow as a real element (pseudo-elements don't carry over)
+      var shadow = document.createElement('div');
+      shadow.style.cssText = 'position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 60px rgba(0,0,0,0.15);pointer-events:none;z-index:3;';
+      clone.style.borderRadius = '12px';
+      clone.style.overflow = 'hidden';
+      clone.appendChild(shadow);
+
+      var serializer = new XMLSerializer();
+      var htmlStr = serializer.serializeToString(clone);
+      // Workaround: strip the xmlns that cloneNode adds — foreignObject needs xhtml namespace
+      htmlStr = htmlStr.replace(/ xmlns="[^"]+"/, '');
+
+      var svgDoc = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">\n' +
+        '  <foreignObject x="0" y="0" width="' + w + '" height="' + h + '">\n' +
+        '    <div xmlns="http://www.w3.org/1999/xhtml" style="width:' + w + 'px;height:' + h + 'px;overflow:hidden">\n' +
+        htmlStr + '\n' +
+        '    </div>\n' +
+        '  </foreignObject>\n' +
+        '</svg>';
+
+      var blob = new Blob([svgDoc], { type: 'image/svg+xml;charset=utf-8' });
+      var link = document.createElement('a');
+      link.download = 'cover.svg';
+      link.href = URL.createObjectURL(blob);
+      link.click();
+      URL.revokeObjectURL(link.href);
+    } catch(e) {
+      alert('SVG 导出失败: ' + e.message);
+    }
+    btn.textContent = orig;
+  });
+
+  // Export stage as PNG (html2canvas — logo preserved if loaded as data URL)
+  document.getElementById('exportPngBtn').addEventListener('click', async function() {
+    var stage = document.getElementById('previewStage');
+    var btn = this;
+    var orig = btn.textContent;
+    btn.textContent = '导出中...';
+    try {
+      var badgeEl = stage.querySelector('.preview-badge');
+      if (badgeEl) badgeEl.style.display = 'none';
+      var emptyLogo = stage.querySelector('.logo-area:not(.has-logo)');
+      if (emptyLogo) emptyLogo.style.display = 'none';
+      var canvas = await html2canvas(stage, {
+        useCORS: true, scale: 2, backgroundColor: null, logging: false
+      });
+      if (badgeEl) badgeEl.style.display = '';
+      if (emptyLogo) emptyLogo.style.display = '';
+      var link = document.createElement('a');
+      link.download = 'cover.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch(e) {
+      alert('PNG 导出失败: ' + e.message);
+    }
+    btn.textContent = orig;
+  });
+
+  applyTemplate();
+
+  // Sync subtitle display with input value on load
+  (function() {
+    const v = document.getElementById('subtitle').value;
+    document.getElementById('previewSubtitle').textContent = v || '';
+    document.getElementById('previewSubtitle').style.display = v ? '' : 'none';
+    if (v) applySubtitleScale();
+  })();
+
+  (function() {
+    const v = document.getElementById('userName').value.trim();
+    if (v) document.getElementById('avatarName').textContent = '@' + v.replace(/^@/, '');
+  })();
+</script>
+</body>
+</html>
